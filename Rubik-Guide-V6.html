@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>วิธีแก้รูบิค 2x2–6x6 และสามเหลี่ยม + จับเวลา</title>
+<style>
+:root{
+  --bg:#0f1420; --panel:#171e2e; --card:#1c2436; --line:#2a3550; --text:#e8ecf4; --muted:#9aa6bf;
+  --accent:#ffd500; --accent2:#3ea6ff; --s:56px;
+  --cU:#ffd500; --cD:#ffffff; --cF:#00a651; --cB:#1e5bd8; --cR:#ff6a00; --cL:#d1202f;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Leelawadee UI","Noto Sans Thai","Sarabun",Tahoma,sans-serif;line-height:1.65}
+a{color:var(--accent2)}
+header{padding:28px 20px 18px;text-align:center;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#151c2c,#0f1420)}
+header h1{margin:0 0 6px;font-size:clamp(24px,4vw,36px)}
+header h1 span{color:var(--accent)}
+header p{margin:0;color:var(--muted)}
+.wrap{max-width:1280px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:22px;align-items:start}
+.panel{position:sticky;top:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.scene{position:relative;height:330px;perspective:900px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;user-select:none;border-radius:12px;background:radial-gradient(circle at 50% 45%,#243049,#151b29 70%)}
+.scene:active{cursor:grabbing}
+.cube{position:relative;width:0;height:0;transform-style:preserve-3d}
+.slot{position:absolute;width:var(--s);height:var(--s);left:calc(var(--s) / -2);top:calc(var(--s) / -2);transform-style:preserve-3d}
+.face{position:absolute;inset:0;background:#0b0b0b;border-radius:4px;backface-visibility:hidden}
+.face i{position:absolute;inset:var(--ins,3px);border-radius:6px;background:transparent}
+.hint{font-size:12.5px;color:var(--muted);text-align:center;margin:6px 0 8px}
+.algbox{min-height:54px;background:#10162400;border:1px dashed var(--line);border-radius:10px;padding:8px 10px;font-family:Consolas,"Courier New",monospace;font-size:17px;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+.algbox .t{padding:1px 7px;border-radius:6px;background:#232d45;color:#cfd7ea}
+.algbox .t.done{background:#1f3a2c;color:#7ee2a8}
+.algbox .t.cur{background:var(--accent);color:#111;font-weight:700}
+.algbox .empty{color:var(--muted);font-family:inherit;font-size:14px}
+.casename{font-size:13.5px;color:var(--accent);margin:10px 2px 4px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+button{font-family:inherit;font-size:14px;border:1px solid var(--line);background:#222c43;color:var(--text);border-radius:9px;padding:7px 11px;cursor:pointer}
+button:hover{background:#2b3754}
+button.primary{background:var(--accent);color:#111;border-color:var(--accent);font-weight:700}
+button.primary:hover{filter:brightness(1.06)}
+.pad{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:10px}
+.pad button{padding:6px 0;font-family:Consolas,monospace;font-weight:700}
+.speed{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-top:10px}
+.speed input{flex:1}
+.custom{display:flex;gap:6px;margin-top:10px}
+.custom input{flex:1;min-width:0;background:#10172a;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:7px 10px;font-family:Consolas,monospace;font-size:14px}
+.solved{display:none;margin-top:8px;text-align:center;color:#7ee2a8;font-weight:700}
+.solved.on{display:block}
+main section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:18px}
+section h2{margin:0 0 4px;font-size:22px;display:flex;align-items:center;gap:10px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#111;font-weight:800;font-size:17px;flex:0 0 auto}
+.goal{color:var(--muted);margin:0 0 10px}
+.alg{display:inline-block;font-family:Consolas,"Courier New",monospace;font-size:18px;background:#0f1626;border:1px solid var(--line);border-radius:9px;padding:6px 12px;margin:4px 0;color:var(--accent);letter-spacing:.5px}
+.demo{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.demo button{background:#1d3150;border-color:#2f4f7d}
+.demo button::before{content:"▶ ";color:var(--accent2)}
+.tip{background:#13203a;border-left:4px solid var(--accent2);padding:10px 14px;border-radius:8px;margin:12px 0;color:#d6def0}
+.warn{background:#2b2312;border-left:4px solid var(--accent);padding:10px 14px;border-radius:8px;margin:12px 0}
+ol,ul{padding-left:22px;margin:6px 0}
+li{margin:3px 0}
+.notation{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.notation div{background:#121a2b;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px}
+.notation b{font-family:Consolas,monospace;font-size:17px;color:var(--accent);margin-right:6px}
+.pieces{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}
+.pieces div{background:#121a2b;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14.5px}
+.pieces b{color:var(--accent)}
+.colors{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{display:flex;align-items:center;gap:6px;background:#121a2b;border:1px solid var(--line);border-radius:20px;padding:4px 12px 4px 6px;font-size:14px}
+.chip span{width:18px;height:18px;border-radius:5px;display:inline-block;border:1px solid #0006}
+.cases{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0}
+.case{text-align:center;font-size:13.5px;color:var(--muted)}
+.mini{display:grid;grid-template-columns:repeat(3,22px);gap:3px;background:#0b0b0b;padding:4px;border-radius:7px;margin:0 auto 5px;width:max-content}
+.mini span{width:22px;height:22px;border-radius:4px;background:#59617a}
+.mini span.y{background:var(--cU)}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.toc a{text-decoration:none;font-size:13.5px;background:var(--card);border:1px solid var(--line);color:var(--text);padding:5px 11px;border-radius:20px}
+.toc a:hover{border-color:var(--accent)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:20px 10px 34px}
+@media (max-width:980px){
+  .wrap{grid-template-columns:1fr}
+  .panel{position:sticky;top:0;z-index:5;border-radius:0 0 16px 16px;padding:10px}
+  .scene{height:230px}
+  .panel .more{display:none}
+  .panel.open .more{display:block}
+  .togglemore{display:inline-block!important}
+}
+.togglemore{display:none}
+.tsec .trow,.trow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tlabel{font-size:20px;font-weight:800;color:var(--accent)}
+.tchk{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer}
+.tscr{font-family:Consolas,"Courier New",monospace;font-size:19px;line-height:1.7;text-align:center;background:#0f1626;border:1px solid var(--line);border-radius:12px;padding:12px 14px;word-spacing:4px}
+.tdisp{margin-top:14px;border:2px solid var(--line);border-radius:16px;padding:26px 10px 18px;text-align:center;cursor:pointer;user-select:none;touch-action:none;background:#121a2b;transition:border-color .15s}
+.tbig{font-family:Consolas,"Courier New",monospace;font-size:clamp(56px,11vw,110px);font-weight:700;line-height:1.1}
+.thint{color:var(--muted);font-size:14px;margin-top:8px}
+.tdisp.hold .tbig,.tdisp.inspHold .tbig{color:#ff5b5b}.tdisp.hold,.tdisp.inspHold{border-color:#ff5b5b}
+.tdisp.ready .tbig,.tdisp.inspReady .tbig{color:#3ee07a}.tdisp.ready,.tdisp.inspReady{border-color:#3ee07a}
+.tdisp.insp .tbig{color:var(--accent)}
+.tdisp.run{border-color:var(--accent2)}.tdisp.run .thint{visibility:hidden}
+.tstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:14px}
+.tstats div{background:#121a2b;border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:center}
+.tstats span{display:block;font-size:13px;color:var(--muted)}.tstats b{font-family:Consolas,monospace;font-size:20px}
+.tlist{max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:5px}
+.titem{display:flex;align-items:center;gap:8px;background:#121a2b;border:1px solid var(--line);border-radius:9px;padding:6px 10px}
+.titem b{font-family:Consolas,monospace;font-size:17px;min-width:72px}.titem b.tbest{color:#3ee07a}
+.titem .tn{color:var(--muted);font-size:13px;min-width:30px}.titem .ts{flex:1;min-width:0;color:var(--muted);font-family:Consolas,monospace;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.titem button{padding:3px 8px;font-size:12.5px}.titem button.on{background:#7a2a2a;border-color:#a33}
+.modes button#modeT{background:#1d3150;border-color:#2f4f7d}.modes button#modeT.on{background:var(--accent2);color:#06121f;border-color:var(--accent2)}
+
+.modes{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:14px}
+.modes button{font-size:16px;padding:9px 18px;border-radius:24px;font-weight:700;min-width:70px}
+.modes button.on{background:var(--accent);color:#111;border-color:var(--accent);font-weight:700}
+.mini.mini2{grid-template-columns:repeat(2,30px)}
+.mini.mini2 span{width:30px;height:30px}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="h1">วิธีแก้ <span id="titleN">รูบิค 3x3</span> สำหรับมือใหม่</h1>
+  <p id="subtitle">วิธีแบบเรียงชั้น (Layer by Layer) มี 7 ขั้น กดปุ่ม ▶ ในแต่ละขั้นเพื่อดูลูกบาศก์ 3D หมุนให้ดู</p>
+  <div class="modes"><button data-n="2" onclick="setMode(2)">2x2</button><button data-n="3" class="on" onclick="setMode(3)">3x3</button><button data-n="4" onclick="setMode(4)">4x4</button><button data-n="5" onclick="setMode(5)">5x5</button><button data-n="6" onclick="setMode(6)">6x6</button><button data-n="P" onclick="setMode('P')">🔺 สามเหลี่ยม</button><button id="modeT" onclick="timerOpen?closeTimer():openTimer()">⏱ จับเวลา</button></div>
+</header>
+
+<div class="wrap">
+<main id="main3">
+  <nav class="toc">
+    <a href="#s0">รู้จักรูบิค</a><a href="#s00">สัญลักษณ์การหมุน</a>
+    <a href="#s1">1 กากบาทขาว</a><a href="#s2">2 มุมขาว</a><a href="#s3">3 ชั้นกลาง</a>
+    <a href="#s4">4 กากบาทเหลือง</a><a href="#s5">5 หน้าเหลืองเต็ม</a><a href="#s6">6 สลับมุม</a><a href="#s7">7 สลับขอบ</a>
+  </nav>
+
+  <section id="s0">
+    <h2>📦 รู้จักรูบิคก่อน</h2>
+    <p class="goal">รูบิคมีชิ้นส่วน 3 แบบ เข้าใจตรงนี้แล้วจะง่ายขึ้นมาก</p>
+    <div class="pieces">
+      <div><b>เซ็นเตอร์ (ตรงกลาง)</b><br>มี 1 สี ไม่เคยย้ายที่ เซ็นเตอร์เป็นตัวบอกว่าหน้านั้นต้องเป็นสีอะไร</div>
+      <div><b>ขอบ (Edge)</b><br>มี 2 สี มีทั้งหมด 12 ชิ้น</div>
+      <div><b>มุม (Corner)</b><br>มี 3 สี มีทั้งหมด 8 ชิ้น</div>
+    </div>
+    <p style="margin-top:12px">ในคู่มือนี้ให้ถือรูบิคตลอดแบบนี้: <b>เหลืองอยู่บน · ขาวอยู่ล่าง · เขียวอยู่หน้า</b></p>
+    <div class="colors">
+      <div class="chip"><span style="background:var(--cU)"></span>บน (U) เหลือง</div>
+      <div class="chip"><span style="background:var(--cD)"></span>ล่าง (D) ขาว</div>
+      <div class="chip"><span style="background:var(--cF)"></span>หน้า (F) เขียว</div>
+      <div class="chip"><span style="background:var(--cB)"></span>หลัง (B) น้ำเงิน</div>
+      <div class="chip"><span style="background:var(--cR)"></span>ขวา (R) ส้ม</div>
+      <div class="chip"><span style="background:var(--cL)"></span>ซ้าย (L) แดง</div>
+    </div>
+  </section>
+
+  <section id="s00">
+    <h2>🔤 สัญลักษณ์การหมุน</h2>
+    <p class="goal">ตัวอักษร 1 ตัว = หมุนหน้านั้น 1 ครั้ง (90°) <b>ตามเข็มนาฬิกา เมื่อมองหน้านั้นตรงๆ</b></p>
+    <div class="notation">
+      <div><b>R</b>หน้าขวา</div><div><b>L</b>หน้าซ้าย</div>
+      <div><b>U</b>หน้าบน</div><div><b>D</b>หน้าล่าง</div>
+      <div><b>F</b>หน้าหน้า (ที่หันเข้าหาเรา)</div><div><b>B</b>หน้าหลัง</div>
+      <div><b>R'</b>มี ' = หมุนทวนเข็ม</div><div><b>R2</b>มี 2 = หมุน 2 ครั้ง (180°)</div>
+    </div>
+    <div class="tip">💡 จำง่ายๆ: <b>R</b> = ดันแถวขวา <b>ขึ้น</b> · <b>R'</b> = ดึงแถวขวา <b>ลง</b> · <b>U</b> = ปัดแถวบนไป <b>ทางซ้าย</b> · <b>U'</b> = ปัดแถวบนไป <b>ทางขวา</b><br>ลองกดปุ่มตัวอักษรที่แผงลูกบาศก์ด้านขวา (บนมือถืออยู่ด้านบน) เพื่อดูว่าแต่ละท่าหมุนยังไง</div>
+  </section>
+
+  <section id="s1">
+    <h2><span class="num">1</span>ทำกากบาทสีขาว (ด้านล่าง)</h2>
+    <p class="goal">เป้าหมาย: ขอบสีขาว 4 ชิ้นเป็นรูป + ที่หน้าล่าง และสีข้างของขอบแต่ละชิ้นต้องตรงกับเซ็นเตอร์ด้านข้าง</p>
+    <ol>
+      <li><b>ทำ "ดอกเดซี่" ก่อน:</b> นำขอบสีขาว 4 ชิ้นขึ้นมาล้อมเซ็นเตอร์ <b>สีเหลือง</b> ด้านบน (ให้ด้านสีขาวหันขึ้น) ขั้นนี้ไม่ต้องใช้สูตร ค่อยๆ หมุนนำแต่ละชิ้นขึ้นมา และระวังอย่าดันกลีบที่ขึ้นมาแล้วลงไป (หมุน U หลบก่อน)</li>
+      <li>ดูสีด้านข้างของกลีบหนึ่ง หมุน <b>U</b> จนสีด้านข้างนั้นตรงกับเซ็นเตอร์ที่อยู่ข้างใต้</li>
+      <li>หมุนหน้านั้น 2 ครั้ง (เช่น <b>F2</b>) ขอบสีขาวจะลงไปอยู่ด้านล่างพอดี</li>
+      <li>ทำซ้ำกับกลีบที่เหลือ จะได้กากบาทสีขาวที่ด้านล่าง</li>
+    </ol>
+    <div class="demo"><button onclick="loadCase('daisy')">ดูตัวอย่าง: จากดอกเดซี่ → กากบาท</button></div>
+    <div class="tip">💡 ตัวอย่างนี้ทุกกลีบตรงสีหลังหมุน U' ครั้งเดียว ของจริงมักต้องหมุน U ใหม่ก่อนทำแต่ละกลีบ</div>
+  </section>
+
+  <section id="s2">
+    <h2><span class="num">2</span>ใส่มุมสีขาว (ชั้นแรกเสร็จ)</h2>
+    <p class="goal">เป้าหมาย: หน้าล่างเป็นสีขาวทั้งหน้า และแถวล่างของทุกด้านตรงสี</p>
+    <ol>
+      <li>หามุมที่มีสีขาวในชั้นบน ดูอีก 2 สีของมุมนั้น (เช่น ขาว-เขียว-ส้ม)</li>
+      <li>หมุน <b>U</b> จนมุมนั้นไปอยู่ <b>ด้านบนขวา-หน้า</b> ตรงเหนือช่องของมัน (ระหว่างเซ็นเตอร์เขียวกับส้ม)</li>
+      <li>ทำสูตรนี้ซ้ำไปเรื่อยๆ จนมุมลงไปอยู่ถูกที่และสีขาวหันลงล่าง (ใช้ 1, 3 หรือ 5 รอบ)</li>
+    </ol>
+    <div class="alg">R U R' U'</div>
+    <div class="demo"><button onclick="loadCase('wc')">ดูตัวอย่าง (ทำ 3 รอบ)</button></div>
+    <div class="warn">⚠️ ถ้ามุมสีขาวติดอยู่ชั้นล่างผิดที่ ให้หันมุมนั้นไปด้านขวาหน้าแล้วทำ <b>R U R' U'</b> 1 รอบ มันจะขึ้นมาชั้นบน แล้วค่อยทำตามข้อ 2</div>
+  </section>
+
+  <section id="s3">
+    <h2><span class="num">3</span>ใส่ขอบชั้นกลาง (2 ชั้นเสร็จ)</h2>
+    <p class="goal">เป้าหมาย: ขอบ 4 ชิ้นของชั้นกลาง (ขอบที่ไม่มีสีเหลือง) เข้าที่</p>
+    <ol>
+      <li>หาขอบในชั้นบนที่ <b>ไม่มีสีเหลือง</b></li>
+      <li>หมุน <b>U</b> จนสีด้านข้างของขอบตรงกับเซ็นเตอร์ด้านหน้า (เป็นรูปตัว T กลับหัว)</li>
+      <li>ดูสีด้านบนของขอบนั้นว่าตรงกับเซ็นเตอร์ <b>ขวา</b> หรือ <b>ซ้าย</b> แล้วใช้สูตรตามฝั่ง</li>
+    </ol>
+    <p>ขอบต้องไปทาง <b>ขวา</b>:</p>
+    <div class="alg">U R U' R' U' F' U F</div>
+    <p>ขอบต้องไปทาง <b>ซ้าย</b>:</p>
+    <div class="alg">U' L' U L U F U' F'</div>
+    <div class="demo">
+      <button onclick="loadCase('midR')">ดูตัวอย่าง: ไปขวา</button>
+      <button onclick="loadCase('midL')">ดูตัวอย่าง: ไปซ้าย</button>
+    </div>
+    <div class="warn">⚠️ ถ้าขอบติดอยู่ชั้นกลางแต่กลับด้าน หรืออยู่ผิดช่อง ให้หันช่องนั้นไปด้านหน้า-ขวา แล้วทำสูตร "ไปขวา" กับขอบใดก็ได้ 1 ครั้งเพื่อดึงมันขึ้นมาก่อน</div>
+  </section>
+
+  <section id="s4">
+    <h2><span class="num">4</span>ทำกากบาทสีเหลือง (ด้านบน)</h2>
+    <p class="goal">เป้าหมาย: ขอบสีเหลือง 4 ชิ้นหันขึ้นเป็นรูป + (ยังไม่ต้องสนใจมุม)</p>
+    <div class="alg">F R U R' U' F'</div>
+    <div class="cases">
+      <div class="case"><div class="mini"><span></span><span></span><span></span><span></span><span class="y"></span><span></span><span></span><span></span><span></span></div>จุด → ทำสูตร 1 ครั้ง</div>
+      <div class="case"><div class="mini"><span></span><span class="y"></span><span></span><span class="y"></span><span class="y"></span><span></span><span></span><span></span><span></span></div>ตัว L ให้อยู่ซ้าย-หลัง → ทำสูตร</div>
+      <div class="case"><div class="mini"><span></span><span></span><span></span><span class="y"></span><span class="y"></span><span class="y"></span><span></span><span></span><span></span></div>เส้นตรงแนวนอน → ทำสูตร</div>
+      <div class="case"><div class="mini"><span></span><span class="y"></span><span></span><span class="y"></span><span class="y"></span><span class="y"></span><span></span><span class="y"></span><span></span></div>กากบาท ✓ เสร็จ</div>
+    </div>
+    <p>ลำดับคือ จุด → ตัว L → เส้นตรง → กากบาท (หมุน U ให้รูปอยู่ในตำแหน่งตามภาพก่อนทำสูตรทุกครั้ง)</p>
+    <div class="demo">
+      <button onclick="loadCase('crossL')">ดูตัวอย่าง: ตัว L → กากบาท</button>
+      <button onclick="loadCase('crossLine')">ดูตัวอย่าง: เส้นตรง → กากบาท</button>
+    </div>
+  </section>
+
+  <section id="s5">
+    <h2><span class="num">5</span>ทำหน้าเหลืองให้เต็มหน้า (สูตรปลา)</h2>
+    <p class="goal">เป้าหมาย: ด้านบนเป็น <b>สีเหลืองเต็มหน้า</b> ทั้ง 9 ช่อง (สีด้านข้างยังไม่ต้องตรง)</p>
+    <div class="alg">R U R' U R U2 R'</div>
+    <div class="cases">
+      <div class="case"><div class="mini"><span></span><span class="y"></span><span></span><span class="y"></span><span class="y"></span><span class="y"></span><span class="y"></span><span class="y"></span><span></span></div>รูปปลา (มุมเหลือง 1 มุม)<br>ให้มุมเหลืองอยู่ <b>ซ้าย-หน้า</b></div>
+      <div class="case"><div class="mini"><span></span><span class="y"></span><span></span><span class="y"></span><span class="y"></span><span class="y"></span><span></span><span class="y"></span><span></span></div>ไม่มีมุมเหลือง</div>
+      <div class="case"><div class="mini"><span class="y"></span><span class="y"></span><span></span><span class="y"></span><span class="y"></span><span class="y"></span><span class="y"></span><span class="y"></span><span></span></div>มุมเหลือง 2 มุม</div>
+      <div class="case"><div class="mini"><span class="y"></span><span class="y"></span><span class="y"></span><span class="y"></span><span class="y"></span><span class="y"></span><span class="y"></span><span class="y"></span><span class="y"></span></div>เหลืองเต็มหน้า ✓</div>
+    </div>
+    <ol>
+      <li><b>ถ้าเป็นรูปปลา</b> (มีมุมเหลืองหันขึ้น 1 มุม): หมุน U ให้มุมเหลืองนั้นอยู่ <b>ด้านบน ซ้าย-หน้า</b> แล้วทำสูตร (บางครั้งต้องทำ 2 ครั้ง)</li>
+      <li><b>ถ้ามีมุมเหลือง 0 หรือ 2 มุม</b>: หมุน U จนมุม <b>ซ้าย-หน้า</b> มีสีเหลือง <b>หันไปทางซ้าย</b> แล้วทำสูตร จะได้รูปปลา จากนั้นทำตามข้อ 1</li>
+    </ol>
+    <div class="demo">
+      <button onclick="loadCase('sune')">ดูตัวอย่าง: รูปปลา</button>
+      <button onclick="loadCase('sune0')">ดูตัวอย่าง: ไม่มีมุมเหลือง</button>
+      <button onclick="loadCase('sune2')">ดูตัวอย่าง: มุมเหลือง 2 มุม</button>
+    </div>
+  </section>
+
+  <section id="s6">
+    <h2><span class="num">6</span>สลับมุมเหลืองให้ถูกที่</h2>
+    <p class="goal">เป้าหมาย: มุมทั้ง 4 ของชั้นบนตรงสีกับด้านข้าง (หน้าบนยังเหลืองเต็มอยู่)</p>
+    <ol>
+      <li>ดูแถวบนของแต่ละด้าน หาด้านที่ <b>มุม 2 มุมสีเดียวกัน</b> (เรียกว่า "ไฟหน้ารถ")</li>
+      <li>หมุน U ให้ด้านที่มีไฟหน้ารถไปอยู่ <b>ด้านหลัง</b> แล้วทำสูตร</li>
+      <li>ถ้าไม่มีไฟหน้ารถเลย ทำสูตร 1 ครั้งจากด้านไหนก็ได้ จะมีไฟหน้ารถ แล้วทำข้อ 2</li>
+      <li>เสร็จแล้วหมุน U ให้มุมทุกมุมตรงกับเซ็นเตอร์</li>
+    </ol>
+    <div class="alg">R' F R' B2 R F' R' B2 R2</div>
+    <div class="demo"><button onclick="loadCase('aperm')">ดูตัวอย่าง (ไฟหน้ารถอยู่ด้านหลัง)</button></div>
+  </section>
+
+  <section id="s7">
+    <h2><span class="num">7</span>สลับขอบเหลือง (เสร็จทั้งลูก 🎉)</h2>
+    <p class="goal">เป้าหมาย: ขอบชั้นบนตรงสีทั้งหมด รูบิคเสร็จทั้งลูก</p>
+    <ol>
+      <li>หาด้านที่ <b>แถวบนตรงสีครบทั้งแถว</b> แล้วหมุนทั้งลูกให้ด้านนั้นอยู่ <b>ด้านหลัง</b></li>
+      <li>ทำสูตร ถ้ายังไม่เสร็จ (ขอบวนผิดทาง) ให้ทำสูตรซ้ำอีก 1 ครั้ง</li>
+      <li>ถ้าไม่มีด้านไหนตรงครบแถว ทำสูตร 1 ครั้งก่อน แล้วทำข้อ 1</li>
+    </ol>
+    <div class="alg">R2 U R U R' U' R' U' R' U R'</div>
+    <div class="demo"><button onclick="loadCase('uperm')">ดูตัวอย่าง (ด้านที่เสร็จอยู่ด้านหลัง)</button></div>
+    <div class="tip">💡 หน้าเหลืองด้านบนจะยังเต็มอยู่ตลอดทั้งขั้น 5–7 สูตรเหล่านี้สลับแค่ตำแหน่งชิ้น ไม่ทำให้หน้าเหลืองเสีย</div>
+  </section>
+
+  <section>
+    <h2>🏁 ฝึกต่อ</h2>
+    <ul>
+      <li>กด <b>🔀 สุ่ม</b> ที่แผงลูกบาศก์ แล้วลองใช้ปุ่มท่าหมุนแก้ตามขั้นตอนด้านบน</li>
+      <li>พิมพ์สูตรใดก็ได้ลงช่อง "พิมพ์สูตร" แล้วกด เล่น เพื่อดูผล</li>
+      <li>เมื่อคล่องแล้ว ลองจับเวลา มือใหม่ส่วนใหญ่จะทำได้ภายใน 1–3 นาทีหลังฝึกไม่กี่วัน</li>
+    </ul>
+  </section>
+</main>
+<main id="mainT" style="display:none">
+  <section class="tsec">
+    <div class="trow"><span class="tlabel" id="tPuzzle">3x3</span>
+      <label class="tchk"><input type="checkbox" id="tInsp"> ตรวจดู 15 วินาที (Inspection)</label>
+      <button onclick="closeTimer()">📖 กลับไปดูวิธีแก้</button></div>
+    <div class="tscr" id="tScr"></div>
+    <div class="row" style="justify-content:center"><button onclick="newTimerScramble()">🔀 โจทย์ใหม่</button></div>
+    <div class="tdisp" id="tDisp"><div class="tbig" id="tTime">0.00</div><div class="thint" id="tHint">กด <b>Spacebar</b> ค้างไว้จนเป็นสีเขียว แล้วปล่อยเพื่อเริ่ม · กดอีกครั้งเพื่อหยุด<br>(มือถือ: แตะค้างที่กรอบนี้)</div></div>
+    <div class="tstats" id="tStats"></div>
+  </section>
+  <section>
+    <div class="trow"><h2 style="margin:0">📋 ประวัติเวลา</h2><button onclick="clearTimes()">🗑 ล้างทั้งหมด</button></div>
+    <div class="tlist" id="tList"></div>
+  </section>
+</main>
+<main id="mainBig" style="display:none"></main>
+<main id="mainP" style="display:none">
+  <section>
+    <h2>🔺 รู้จักพีระมิด (Pyraminx)</h2>
+    <p class="goal">รูบิคสามเหลี่ยมมี 4 ด้าน ง่ายกว่า 3x3 มาก มือใหม่แก้ได้ภายในไม่กี่นาที</p>
+    <div class="pieces">
+      <div><b>ปลายแหลม (Tip)</b><br>4 ชิ้นเล็กที่ยอด หมุนได้อิสระ ไม่กระทบชิ้นอื่น</div>
+      <div><b>เซ็นเตอร์ (Center)</b><br>ชิ้นสามเหลี่ยมใต้ปลายแหลม 4 ชิ้น ไม่ย้ายที่ หมุนได้อย่างเดียว</div>
+      <div><b>ขอบ (Edge)</b><br>6 ชิ้น มี 2 สี อยู่กลางแต่ละสันของพีระมิด</div>
+    </div>
+    <p style="margin-top:12px">ในคู่มือนี้ให้ถือแบบนี้: <b>เหลืองอยู่ล่าง · เขียวหันหน้า · แดงซ้าย · น้ำเงินขวา</b> มียอด U อยู่บน</p>
+    <div class="notation">
+      <div><b>U</b>หมุนยอดบน (2 ชั้น)</div><div><b>L</b>หมุนมุมซ้ายล่าง</div>
+      <div><b>R</b>หมุนมุมขวาล่าง</div><div><b>B</b>หมุนมุมหลัง</div>
+      <div><b>u l r b</b>ตัวเล็ก = หมุนเฉพาะปลายแหลม</div><div><b>U'</b>มี ' = หมุนทวนเข็ม</div>
+    </div>
+    <div class="tip">💡 ทุกท่าหมุนครั้งละ 1/3 รอบ (120°) <b>ตามเข็มนาฬิกา เมื่อมองยอดนั้นจากด้านนอกตรงๆ</b> ดูจากด้านหน้า: <b>R</b> = สติกเกอร์หน้าที่มุมขวาหมุนไปทางขวา (ด้านล่างขึ้นมาแทน) · <b>L</b> = สติกเกอร์หน้าที่มุมซ้ายหมุนลงล่าง · <b>U</b> = สติกเกอร์หน้าที่ยอดบนหมุนไปทางซ้าย</div>
+  </section>
+  <section>
+    <h2><span class="num">1</span>หมุนปลายแหลมให้ตรงสี</h2>
+    <p class="goal">เป้าหมาย: ปลายแหลมทั้ง 4 ชิ้นสีตรงกับเซ็นเตอร์ที่อยู่ติดกัน</p>
+    <p>หมุน <b>u, l, r, b</b> ทีละอันจนสีของปลายแหลมตรงกับชิ้นสามเหลี่ยมใต้มัน ขั้นนี้ไม่ต้องจำสูตร และทำเมื่อไหร่ก็ได้</p>
+    <div class="demo"><button onclick="loadCase('py1')">ดูตัวอย่าง</button></div>
+  </section>
+  <section>
+    <h2><span class="num">2</span>หมุนเซ็นเตอร์ให้ตรงกัน</h2>
+    <p class="goal">เป้าหมาย: เซ็นเตอร์ทั้ง 4 ชิ้นเรียงสีเข้ากัน (แต่ละด้านมีเซ็นเตอร์ 3 ช่องสีเดียวกัน)</p>
+    <ol>
+      <li>หมุน <b>L, R, B</b> ให้เซ็นเตอร์ <b>สีเหลือง</b> ของทั้ง 3 มุมอยู่ด้านล่าง</li>
+      <li>หมุน <b>U</b> ให้เซ็นเตอร์ด้านบนสีตรงกับเซ็นเตอร์ของแต่ละด้าน</li>
+    </ol>
+    <div class="tip">💡 ปลายแหลมจะหมุนตามไปด้วย ไม่เสีย ส่วนขอบยังไม่ต้องสนใจ</div>
+    <div class="demo"><button onclick="loadCase('py2')">ดูตัวอย่าง</button></div>
+    <p style="color:var(--muted);font-size:14px">(ในตัวอย่าง ขอบจะเข้าที่ไปด้วย แต่ของจริงขอบยังไม่ตรงก็ไม่เป็นไร)</p>
+  </section>
+  <section>
+    <h2><span class="num">3</span>ทำขอบชั้นล่าง (หน้าเหลือง)</h2>
+    <p class="goal">เป้าหมาย: ด้านล่างเป็นสีเหลืองทั้งหน้า และแถวล่างของ 3 ด้านข้างตรงสี</p>
+    <ol>
+      <li>หาขอบที่มีสีเหลืองในชั้นบน หมุน <b>U</b> จนสีเหลืองของชิ้นนั้น <b>หันมาด้านหน้า</b> (อยู่ขอบเฉียงซ้ายหรือขวาของหน้า)</li>
+      <li>หมุนทั้งตัวให้ช่องที่ชิ้นนั้นต้องลงไปอยู่ <b>แถวล่างด้านหน้า</b></li>
+      <li>ใช้สูตรตามฝั่งที่ชิ้นอยู่</li>
+    </ol>
+    <p>ชิ้นอยู่ขอบ <b>ขวา</b>-บน (เหลืองหันหน้า):</p><div class="alg">U R U' R'</div>
+    <p>ชิ้นอยู่ขอบ <b>ซ้าย</b>-บน (เหลืองหันหน้า):</p><div class="alg">U' L' U L</div>
+    <div class="demo"><button onclick="loadCase('py3r')">ดูตัวอย่าง: ฝั่งขวา</button><button onclick="loadCase('py3l')">ดูตัวอย่าง: ฝั่งซ้าย</button></div>
+    <div class="warn">⚠️ ทำครบ 3 ขอบล่างแล้ว หมุน <b>U</b> ให้เซ็นเตอร์ด้านบนกลับมาตรงสี ก่อนไปขั้นต่อไป</div>
+  </section>
+  <section>
+    <h2><span class="num">4</span>ทำขอบชั้นบน 3 ชิ้น (เสร็จ 🎉)</h2>
+    <p class="goal">เป้าหมาย: ขอบ 3 ชิ้นรอบยอดบนเข้าที่ พีระมิดเสร็จทั้งลูก</p>
+    <p><b>ก) ขอบวนสลับกัน 3 ชิ้น</b> ดูขอบบนทั้ง 2 ข้างของด้านหน้า (เขียว):</p>
+    <p>ถ้าเป็น <b>สีน้ำเงิน</b> (สีของด้านขวา):</p><div class="alg">R U R' U R U R'</div>
+    <p>ถ้าเป็น <b>สีแดง</b> (สีของด้านซ้าย):</p><div class="alg">R U' R' U' R U' R'</div>
+    <div class="demo"><button onclick="loadCase('py4a')">ดูตัวอย่าง: วนแบบน้ำเงิน</button><button onclick="loadCase('py4b')">ดูตัวอย่าง: วนแบบแดง</button></div>
+    <p style="margin-top:14px"><b>ข) ขอบกลับด้าน 2 ชิ้น</b> (มี 1 ชิ้นถูกแล้ว): หมุนทั้งตัวให้ชิ้นที่ถูกอยู่ <b>ขอบเฉียงด้านขวาของหน้า</b> แล้วทำสูตร</p>
+    <div class="alg">L U' R U' R' U L' U</div>
+    <div class="demo"><button onclick="loadCase('py4c')">ดูตัวอย่าง: กลับด้าน 2 ชิ้น</button></div>
+    <div class="tip">💡 <b>ถ้าไม่ตรงกับแบบไหนเลย</b> (ขอบวนและกลับด้านปนกัน) ให้ทำสูตร ก) อันแรก 1 ครั้ง จะกลายเป็นแบบ ข) ถ้ายังไม่ใช่ ทำอีกครั้ง</div>
+  </section>
+  <section>
+    <h2>🏁 ฝึกต่อ</h2>
+    <ul><li>กด <b>🔀 สุ่ม</b> แล้วลองแก้ด้วยปุ่มท่าหมุน · ลากที่พีระมิดเพื่อหมุนดูรอบด้าน</li><li>มือใหม่ส่วนใหญ่แก้พีระมิดได้ภายใน 1–2 นาทีหลังฝึกไม่นาน</li></ul>
+  </section>
+</main>
+
+<main id="main2" style="display:none">
+  <section>
+    <h2>📦 รู้จักรูบิค 2x2</h2>
+    <p class="goal">รูบิค 2x2 มีแต่ <b>ชิ้นมุม 8 ชิ้น</b> ไม่มีเซ็นเตอร์และไม่มีขอบ จึงง่ายกว่า 3x3 มาก ใช้แค่ 3 ขั้น</p>
+    <div class="tip">💡 2x2 ไม่มีเซ็นเตอร์ให้ดูสี เราจะใช้ <b>ชั้นล่างที่ทำเสร็จแล้ว</b> เป็นตัวอ้างอิงแทน และถือรูบิคแบบเดียวกับ 3x3: <b>ขาวอยู่ล่าง · เหลืองอยู่บน</b><br>สัญลักษณ์การหมุน (R, U, R', U2 ...) ใช้เหมือน 3x3 ทุกอย่าง <a href="#" onclick="setMode(3);location.hash='s00';return false">ดูคำอธิบายในเมนู 3x3</a></div>
+    <div class="pieces">
+      <div><b>ขั้น 1</b><br>ทำชั้นล่างสีขาวให้เสร็จ</div>
+      <div><b>ขั้น 2</b><br>ทำหน้าบนเหลืองเต็มหน้า</div>
+      <div><b>ขั้น 3</b><br>สลับมุมชั้นบนให้ถูกที่</div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">1</span>ทำชั้นล่างสีขาว</h2>
+    <p class="goal">เป้าหมาย: หน้าล่างขาวเต็ม 4 ช่อง และแถวล่างของทุกด้านสีตรงกัน (เป็นคู่สีเดียวกัน)</p>
+    <ol>
+      <li>เลือกมุมที่มีสีขาวมา 1 ชิ้น หมุนให้สีขาวอยู่ด้านล่าง มุมนี้คือ <b>ตัวตั้ง</b> (ไม่ต้องใช้สูตร)</li>
+      <li>หามุมสีขาวอีกชิ้นในชั้นบน ดูอีก 2 สีของมัน แล้วหมุน <b>U</b> ให้มันอยู่เหนือช่องที่ถูก คือช่องที่สีจะต่อกับตัวตั้งได้</li>
+      <li>ถือให้มุมนั้นอยู่ <b>ด้านบน ขวา-หน้า</b> แล้วทำสูตรซ้ำ (1, 3 หรือ 5 รอบ) จนมุมลงไปถูกที่และสีขาวหันลง</li>
+      <li>ทำแบบนี้จนครบ 4 มุม</li>
+    </ol>
+    <div class="alg">R U R' U'</div>
+    <div class="demo"><button onclick="loadCase('w2')">ดูตัวอย่าง (ทำ 3 รอบ)</button></div>
+    <div class="warn">⚠️ ระหว่างทำ ห้ามหมุนด้าน D (ล่าง) และให้ชิ้นที่เสร็จแล้วอยู่ชั้นล่างเสมอ ถ้าต้องการเปลี่ยนช่องที่จะใส่ ให้หมุนทั้งลูกแทน</div>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span>ทำหน้าบนเหลืองเต็มหน้า (สูตรปลา)</h2>
+    <p class="goal">เป้าหมาย: ด้านบนเป็นสีเหลืองทั้ง 4 ช่อง</p>
+    <div class="alg">R U R' U R U2 R'</div>
+    <div class="cases">
+      <div class="case"><div class="mini mini2"><span></span><span></span><span class="y"></span><span></span></div>รูปปลา (เหลือง 1 มุม)<br>ให้อยู่ <b>ซ้าย-หน้า</b></div>
+      <div class="case"><div class="mini mini2"><span></span><span></span><span></span><span></span></div>ไม่มีเหลืองด้านบน</div>
+      <div class="case"><div class="mini mini2"><span class="y"></span><span></span><span class="y"></span><span></span></div>เหลือง 2 มุม</div>
+      <div class="case"><div class="mini mini2"><span class="y"></span><span class="y"></span><span class="y"></span><span class="y"></span></div>เหลืองเต็มหน้า ✓</div>
+    </div>
+    <ol>
+      <li><b>ถ้ามีเหลืองหันขึ้น 1 มุม (รูปปลา)</b>: หมุน U ให้มุมนั้นอยู่ <b>ซ้าย-หน้า</b> แล้วทำสูตร (บางครั้งต้อง 2 ครั้ง)</li>
+      <li><b>ถ้ามี 0 หรือ 2 มุม</b>: หมุน U จนมุม <b>ซ้าย-หน้า</b> มีสีเหลือง <b>หันไปทางซ้าย</b> แล้วทำสูตร จะได้รูปปลา จากนั้นทำตามข้อ 1</li>
+    </ol>
+    <div class="demo">
+      <button onclick="loadCase('s2fish')">ดูตัวอย่าง: รูปปลา</button>
+      <button onclick="loadCase('s2zero')">ดูตัวอย่าง: ไม่มีเหลือง</button>
+      <button onclick="loadCase('s2two')">ดูตัวอย่าง: เหลือง 2 มุม</button>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span>สลับมุมชั้นบน (เสร็จทั้งลูก 🎉)</h2>
+    <p class="goal">เป้าหมาย: แถวบนของทุกด้านสีตรงกับแถวล่าง รูบิคเสร็จ</p>
+    <ol>
+      <li>ดูแถวบนของแต่ละด้าน หาด้านที่ <b>2 มุมสีเดียวกัน</b> ("ไฟหน้ารถ")</li>
+      <li>หมุน U ให้ไฟหน้ารถอยู่ <b>ด้านหลัง</b> แล้วทำสูตร</li>
+      <li>ถ้าไม่มีไฟหน้ารถเลย ทำสูตร 1 ครั้งจากด้านไหนก็ได้ แล้วจะมีไฟหน้ารถ จากนั้นทำข้อ 2</li>
+      <li>สุดท้ายหมุน U ให้ชั้นบนตรงกับชั้นล่าง เป็นอันเสร็จ</li>
+    </ol>
+    <div class="alg">R' F R' B2 R F' R' B2 R2</div>
+    <div class="demo">
+      <button onclick="loadCase('p2adj')">ดูตัวอย่าง: มีไฟหน้ารถ</button>
+      <button onclick="loadCase('p2diag')">ดูตัวอย่าง: ไม่มีไฟหน้ารถ</button>
+    </div>
+    <div class="tip">💡 สูตรขั้น 2 และ 3 ของ 2x2 คือสูตรเดียวกับขั้น 5 และ 6 ของ 3x3 ถ้าทำ 2x2 ได้ก็ไปต่อ 3x3 ได้ง่ายมาก</div>
+  </section>
+
+  <section>
+    <h2>🏁 ฝึกต่อ</h2>
+    <ul>
+      <li>กด <b>🔀 สุ่ม</b> ที่แผงลูกบาศก์ แล้วลองแก้ตาม 3 ขั้นด้านบน</li>
+      <li>มือใหม่ส่วนใหญ่แก้ 2x2 ได้ภายใน 1 นาทีหลังฝึกไม่กี่วัน</li>
+    </ul>
+  </section>
+</main>
+
+<aside class="panel" id="panel">
+  <div class="scene" id="scene"><div class="cube" id="cube"></div><canvas id="pyc" style="display:none;position:absolute;inset:0;width:100%;height:100%"></canvas></div>
+  <div class="hint" id="hint">ลากที่ลูกบาศก์เพื่อหมุนมุมมอง · ด้านหน้า = เขียว, ด้านบน = เหลือง</div>
+  <div class="casename" id="casename">โหมดเล่นอิสระ</div>
+  <div class="algbox" id="algbox"><span class="empty">กดปุ่ม ▶ ดูตัวอย่าง ในแต่ละขั้น หรือกดท่าหมุนด้านล่าง</span></div>
+  <div class="row">
+    <button class="primary" id="playBtn" onclick="togglePlay()">▶ เล่น</button>
+    <button onclick="stepBack()" title="ย้อน 1 ท่า">◀ ย้อน</button>
+    <button onclick="stepFwd()" title="ทีละท่า">ทีละท่า ▶</button>
+    <button onclick="restartCase()" title="ตั้งโจทย์ใหม่">⏮ เริ่มใหม่</button>
+    <button class="togglemore" onclick="document.getElementById('panel').classList.toggle('open')">⚙ เพิ่มเติม</button>
+  </div>
+  <div class="solved" id="solvedMsg">✓ เสร็จแล้ว!</div>
+  <div class="more">
+    <div class="speed">ความเร็ว <input type="range" id="speed" min="120" max="900" value="420"> <span id="speedLbl"></span></div>
+    <div class="pad" id="pad"></div>
+    <div class="custom">
+      <input id="customAlg" placeholder="พิมพ์สูตร เช่น R U R' U'">
+      <button onclick="runCustom()">เล่น</button>
+    </div>
+    <div class="row">
+      <button onclick="scramble()">🔀 สุ่ม</button>
+      <button onclick="resetCube()">⟲ รีเซ็ต</button>
+      <button onclick="resetView()">🎥 มุมมองเดิม</button>
+    </div>
+  </div>
+</aside>
+</div>
+
+<footer>ออกแบบและพัฒนาโดย Teng.Pipatpol</footer>
+
+<script>
+/* ===== Model ===== */
+const MV={R:[0,1,-1],L:[0,-1,1],U:[1,1,-1],D:[1,-1,1],F:[2,1,-1],B:[2,-1,1],M:[0,0,1],E:[1,0,1],S:[2,0,-1],x:[0,null,-1],y:[1,null,-1],z:[2,null,-1]};
+const NAMES={2:'2x2',3:'3x3',4:'4x4',5:'5x5',6:'6x6',P:'สามเหลี่ยม'};
+const NORMALS=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+const NF={'1,0,0':'R','-1,0,0':'L','0,1,0':'U','0,-1,0':'D','0,0,1':'F','0,0,-1':'B'};
+const key=(p,n)=>p.join(',')+'|'+n.join(',');
+function rot(v,a,d){const[x,y,z]=v;let r;if(a===0)r=d>0?[x,-z,y]:[x,z,-y];else if(a===1)r=d>0?[z,y,-x]:[-z,y,x];else r=d>0?[-y,x,z]:[y,-x,z];return r.map(v=>v+0);}
+let N=3;const COORDS=()=>Array.from({length:N},(_,i)=>2*i-(N-1));
+function solvedState(){if(N==='P')return PY.solved();const s={},C=COORDS(),o=N-1;for(const x of C)for(const y of C)for(const z of C){const v=[x,y,z];[0,1,2].forEach(a=>{if(Math.abs(v[a])===o){const n=[0,0,0];n[a]=Math.sign(v[a]);s[key(v,n)]=NF[n.join(',')];}});}return s;}
+function parse(str){if(N==='P')return PY.parse(str);str=(str||'').replace(/[’‘`´]/g,"'");const out=[];
+  for(const m of str.matchAll(/(\d)?(?:-(\d))?([RLUDFBMESxyz])(w)?(2|')?'?/g)){
+    const[a,side,d]=MV[m[3]];let L=null;
+    if(side===0)L=N%2?[0]:[];
+    else if(side){const n=m[1]?+m[1]:null;let ks;if(m[2]){ks=[];for(let k=n;k<=+m[2];k++)ks.push(k);}else ks=m[4]?Array.from({length:n||2},(_,i)=>i+1):[n||1];
+      ks=ks.filter(k=>k>=1&&k<=N);if(!ks.length)continue;L=ks.map(k=>side*(N-1-2*(k-1)));}
+    out.push({f:(m[1]||'')+(m[2]?'-'+m[2]:'')+m[3]+(m[4]||''),a,d,L,q:m[5]==='2'?2:m[5]==="'"?-1:1});}
+  return out;}
+const inv=m=>({...m,q:m.q===2?2:-m.q});
+const invAll=ms=>ms.slice().reverse().map(inv);
+const fmt=m=>m.f+(m.q===2?'2':m.q<0?"'":'');
+function applyMove(m){if(N==='P')return PY.applyMove(m);const t=Math.abs(m.q),dir=m.q===2?m.d:m.d*m.q;for(let i=0;i<t;i++){const ns={};for(const k in state){let[p,n]=k.split('|').map(x=>x.split(',').map(Number));if(m.L===null||m.L.includes(p[m.a])){p=rot(p,m.a,dir);n=rot(n,m.a,dir);}ns[key(p,n)]=state[k];}state=ns;}}
+function isSolved(){if(N==='P')return PY.isSolved();for(const n of NORMALS){const nk=n.join(',');const cs=new Set(Object.keys(state).filter(k=>k.endsWith('|'+nk)).map(k=>state[k]));if(cs.size>1)return false;}return true;}
+let state=solvedState();
+
+/* ===== View ===== */
+const cubeEl=document.getElementById('cube'),scene=document.getElementById('scene');
+const COLOR={U:'var(--cU)',D:'var(--cD)',F:'var(--cF)',B:'var(--cB)',R:'var(--cR)',L:'var(--cL)'};
+let S=56,slots=[];
+function faceT(n){const h=S/2;const k=n.join(',');return({'1,0,0':`rotateY(90deg)`,'-1,0,0':`rotateY(-90deg)`,'0,1,0':`rotateX(90deg)`,'0,-1,0':`rotateX(-90deg)`,'0,0,1':``,'0,0,-1':`rotateY(180deg)`})[k]+` translateZ(${h}px)`;}
+function build(){
+  cubeEl.innerHTML='';slots=[];
+  const C=COORDS(),u=S/2,o=N-1;
+  for(const x of C)for(const y of C)for(const z of C){
+    if(Math.abs(x)!==o&&Math.abs(y)!==o&&Math.abs(z)!==o)continue;
+    const el=document.createElement('div');el.className='slot';
+    const faces={};
+    NORMALS.forEach(n=>{const f=document.createElement('div');f.className='face';f.style.transform=faceT(n);const i=document.createElement('i');f.appendChild(i);el.appendChild(f);faces[n.join(',')]=i;});
+    const s={p:[x,y,z],el,faces,base:`translate3d(${x*u}px,${-y*u}px,${z*u}px)`};
+    el.style.transform=s.base;cubeEl.appendChild(el);slots.push(s);
+  }
+  paint();
+}
+function paint(){if(N==='P')PY.draw();else slots.forEach(s=>{NORMALS.forEach(n=>{const c=state[key(s.p,n)];s.faces[n.join(',')].style.background=c?COLOR[c]:'transparent';});});
+  document.getElementById('solvedMsg').classList.toggle('on',isSolved()&&player.alg.length>0&&player.i>=player.alg.length);}
+function sizeCube(){if(N==='P'){cubeEl.innerHTML='';slots=[];PY.size();paint();return;}const w=scene.clientWidth,h=scene.clientHeight;S=Math.max(18,Math.min(N===2?82:60,Math.floor(Math.min(w,h)/(N===2?3.6:N*1.73))));document.documentElement.style.setProperty('--s',S+'px');document.documentElement.style.setProperty('--ins',(N>=5?2:3)+'px');build();}
+
+/* view rotation */
+let rx=-28,ry=-36;
+function applyView(){if(N==='P'){PY.draw();return;}cubeEl.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`;}
+function resetView(){if(N==='P'){rx=-16;ry=-56;}else{rx=-28;ry=-36;}applyView();}
+let drag=null;
+scene.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,rx,ry};scene.setPointerCapture(e.pointerId);});
+scene.addEventListener('pointermove',e=>{if(!drag)return;ry=drag.ry+(e.clientX-drag.x)*0.5;rx=Math.max(-89,Math.min(89,drag.rx-(e.clientY-drag.y)*0.5));applyView();});
+scene.addEventListener('pointerup',()=>drag=null);scene.addEventListener('pointercancel',()=>drag=null);
+
+/* ===== Animation queue ===== */
+let gen=0,busy=false,queue=[];
+const speedEl=document.getElementById('speed');
+function speed(){return +speedEl.value;}
+function updSpeedLbl(){document.getElementById('speedLbl').textContent=(speed()/1000).toFixed(2)+' วิ/ท่า';}
+speedEl.oninput=updSpeedLbl;updSpeedLbl();
+function enqueue(m,cb){queue.push({m,cb});if(!busy)next();}
+function next(){if(!queue.length){busy=false;return;}busy=true;const{m,cb}=queue.shift();animate(m,()=>{cb&&cb();next();});}
+function animate(m,done){if(N==='P')return PY.animate(m,done);
+  const my=gen;const theta=m.d*(m.q===2?2:m.q)*90;
+  const sel=slots.filter(s=>m.L===null||m.L.includes(s.p[m.a]));
+  const fn=['rotateX','rotateY','rotateZ'][m.a];const css=m.a===1?theta:-theta;
+  const ms=speed()*(m.q===2?1.5:1);
+  sel.forEach(s=>{s.el.style.transition='none';s.el.style.transform=`${fn}(0deg) ${s.base}`;});
+  void cubeEl.offsetWidth;
+  sel.forEach(s=>{s.el.style.transition=`transform ${ms}ms ease-in-out`;s.el.style.transform=`${fn}(${css}deg) ${s.base}`;});
+  setTimeout(()=>{if(my!==gen)return;applyMove(m);sel.forEach(s=>{s.el.style.transition='none';s.el.style.transform=s.base;});paint();done();},ms+30);
+}
+function hardStop(){gen++;queue=[];busy=false;player.playing=false;slots.forEach(s=>{s.el.style.transition='none';s.el.style.transform=s.base;});updPlayBtn();}
+
+/* ===== Player ===== */
+const CASES={
+  w2:{n:2,name:'2x2 ขั้น 1: ใส่มุมขาว (R U R\' U\' × 3)',alg:"R U R' U' R U R' U' R U R' U'"},
+  s2fish:{n:2,name:'2x2 ขั้น 2: รูปปลา → เหลืองเต็มหน้า',alg:"R U R' U R U2 R'"},
+  s2zero:{n:2,name:'2x2 ขั้น 2: ไม่มีเหลือง → สูตร → ปลา → U → สูตร',alg:"R U R' U R U2 R' U R U R' U R U2 R'"},
+  s2two:{n:2,name:'2x2 ขั้น 2: เหลือง 2 มุม → สูตร → ปลา → U\' → สูตร',alg:"R U R' U R U2 R' U' R U R' U R U2 R'"},
+  p2adj:{n:2,name:'2x2 ขั้น 3: ไฟหน้ารถอยู่ด้านหลัง',alg:"R' F R' B2 R F' R' B2 R2"},
+  p2diag:{n:2,name:'2x2 ขั้น 3: ไม่มีไฟหน้ารถ → สูตร → U → สูตร',alg:"R' F R' B2 R F' R' B2 R2 U R' F R' B2 R F' R' B2 R2"},
+  daisy:{name:'ขั้น 1: ดอกเดซี่ → กากบาทขาว',alg:"U' L2 B2 R2 F2"},
+  wc:{name:'ขั้น 2: ใส่มุมขาว (R U R\' U\' × 3)',alg:"R U R' U' R U R' U' R U R' U'"},
+  midR:{name:'ขั้น 3: ขอบชั้นกลาง ไปขวา',alg:"U R U' R' U' F' U F"},
+  midL:{name:'ขั้น 3: ขอบชั้นกลาง ไปซ้าย',alg:"U' L' U L U F U' F'"},
+  crossL:{name:'ขั้น 4: ตัว L → เส้นตรง → กากบาท (ทำสูตร 2 ครั้ง)',alg:"F R U R' U' F' F R U R' U' F'"},
+  crossLine:{name:'ขั้น 4: เส้นตรง → กากบาทเหลือง',alg:"F R U R' U' F'"},
+  sune:{name:'ขั้น 5: รูปปลา → เหลืองเต็มหน้า',alg:"R U R' U R U2 R'"},
+  sune0:{name:'ขั้น 5: ไม่มีมุมเหลือง → สูตร → ปลา → U จัดหัวปลา → สูตร',alg:"R U R' U R U2 R' U R U R' U R U2 R'"},
+  sune2:{name:'ขั้น 5: มุมเหลือง 2 มุม → สูตร → ปลา → U\' จัดหัวปลา → สูตร',alg:"R U R' U R U2 R' U' R U R' U R U2 R'"},
+  aperm:{name:'ขั้น 6: สลับมุม (ไฟหน้ารถอยู่ด้านหลัง)',alg:"R' F R' B2 R F' R' B2 R2"},
+  uperm:{name:'ขั้น 7: สลับขอบ (ด้านที่เสร็จอยู่ด้านหลัง)',alg:"R2 U R U R' U' R' U' R' U R'"}
+};
+const player={alg:[],i:0,playing:false,setup:null,name:''};
+function loadCase(id){const c=CASES[id];if(timerOpen){timerOpen=false;setMode(c.n||3,true);}if((c.n||3)!==N)setMode(c.n||3,true);setPlayer(c.name,invAll(parse(c.alg)),parse(c.alg));
+  if(window.innerWidth>980)return; window.scrollTo({top:0,behavior:'smooth'});}
+function setPlayer(name,setupMoves,alg){hardStop();state=solvedState();setupMoves.forEach(applyMove);player.setup=JSON.parse(JSON.stringify(state));player.alg=alg;player.i=0;player.name=name;paint();showAlg();}
+function restartCase(){if(!player.setup)return;hardStop();state=JSON.parse(JSON.stringify(player.setup));player.i=0;paint();showAlg();}
+function showAlg(){
+  document.getElementById('casename').textContent=player.alg.length?player.name:'โหมดเล่นอิสระ';
+  const box=document.getElementById('algbox');
+  if(!player.alg.length){box.innerHTML='<span class="empty">กดปุ่ม ▶ ดูตัวอย่าง ในแต่ละขั้น หรือกดท่าหมุนด้านล่าง</span>';return;}
+  box.innerHTML=player.alg.map((m,i)=>`<span class="t ${i<player.i?'done':i===player.i?'cur':''}">${fmt(m)}</span>`).join('');
+}
+function updPlayBtn(){document.getElementById('playBtn').textContent=player.playing?'⏸ หยุด':'▶ เล่น';}
+function togglePlay(){
+  if(!player.alg.length)return;
+  if(player.playing){player.playing=false;updPlayBtn();return;}
+  if(player.i>=player.alg.length)restartCase();
+  player.playing=true;updPlayBtn();playNext();
+}
+function playNext(){if(!player.playing)return;if(player.i>=player.alg.length){player.playing=false;updPlayBtn();paint();return;}
+  if(busy)return;enqueue(player.alg[player.i],()=>{player.i++;showAlg();if(player.playing)setTimeout(playNext,speed()*0.25);else paint();});}
+function stepFwd(){if(busy||!player.alg.length||player.i>=player.alg.length)return;player.playing=false;updPlayBtn();enqueue(player.alg[player.i],()=>{player.i++;showAlg();paint();});}
+function stepBack(){if(busy||player.i<=0)return;player.playing=false;updPlayBtn();enqueue(inv(player.alg[player.i-1]),()=>{player.i--;showAlg();paint();});}
+
+/* free play */
+function freeMove(t){if(player.alg.length){player.alg=[];player.setup=null;hardStop();showAlg();}parse(t).forEach(m=>enqueue(m));}
+function runCustom(){const a=parse(document.getElementById('customAlg').value);if(!a.length)return;const cur=JSON.parse(JSON.stringify(state));hardStop();state=cur;player.setup=cur;player.alg=a;player.i=0;player.name='สูตรที่พิมพ์เอง';paint();showAlg();player.playing=true;updPlayBtn();playNext();}
+document.getElementById('customAlg').addEventListener('keydown',e=>{if(e.key==='Enter')runCustom();});
+function genScramble(){if(N==='P')return PY.scrambleSeq();
+  const f=N===2?'RUF':'RLUDFB',len={2:11,3:22,4:40,5:60,6:80}[N],maxW=Math.floor(N/2),ax={R:0,L:0,U:1,D:1,F:2,B:2};let last='',prev='',seq=[];
+  while(seq.length<len){const c=f[Math.floor(Math.random()*f.length)];if(c===last)continue;if(prev&&ax[prev]===ax[c]&&ax[last]===ax[c])continue;prev=last;last=c;const w=N>=4?1+Math.floor(Math.random()*maxW):1;
+    seq.push((w>2?w:'')+c+(w>=2?'w':'')+['',"'",'2'][Math.floor(Math.random()*3)]);}
+  return seq;}
+function scramble(){hardStop();player.alg=[];player.setup=null;state=solvedState();const seq=genScramble();
+  parse(seq.join(' ')).forEach(applyMove);paint();showAlg();document.getElementById('casename').textContent='สุ่มแล้ว ('+seq.length+' ท่า)';}
+function resetCube(){hardStop();player.alg=[];player.setup=null;state=solvedState();paint();showAlg();}
+
+const pad=document.getElementById('pad');
+/* ===== Pyraminx (สามเหลี่ยม) ===== */
+const PY=(()=>{
+  const r3=Math.sqrt;const V={U:[0,1,0],B:[0,-1/3,-r3(8)/3],L:[-r3(2/3),-1/3,r3(2)/3],R:[r3(2/3),-1/3,r3(2)/3]};
+  const FACES=[['F',['U','L','R']],['Lf',['U','B','L']],['Rf',['U','R','B']],['D',['L','B','R']]];
+  const COL={F:'#00a651',Lf:'#d1202f',Rf:'#1e5bd8',D:'#ffd500'};
+  const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const cen=p=>mul(add(p[0],add(p[1],p[2])),1/3);
+  function rotv(p,k,ang){const c=Math.cos(ang),s=Math.sin(ang);return add(add(mul(p,c),mul(cross(k,p),s)),mul(k,dot(k,p)*(1-c)));}
+  function solved(){const out=[];for(const[f,[a,b,c]] of FACES){const A=V[a],B=V[b],C=V[c];const P=(i,j)=>add(A,add(mul(sub(B,A),i/3),mul(sub(C,A),j/3)));
+    for(let i=0;i<3;i++)for(let j=0;j<3-i;j++){out.push({c:f,pts:[P(i,j),P(i+1,j),P(i,j+1)]});if(i+j<=1)out.push({c:f,pts:[P(i+1,j),P(i+1,j+1),P(i,j+1)]});}}return out;}
+  function parse(str){str=(str||'').replace(/[’‘`´]/g,"'");return [...str.matchAll(/([ULRBulrb])(')?/g)].map(m=>({f:m[1],v:m[1].toUpperCase(),tip:m[1]!==m[1].toUpperCase(),q:m[2]?-1:1}));}
+  const sel=(s,m)=>dot(cen(s.pts),V[m.v])>(m.tip?5/9:1/9)+1e-6;
+  const snap=p=>p.map(v=>Math.round(v*1e9)/1e9);
+  function applyMove(m){const th=-m.q*2*Math.PI/3;state.forEach(s=>{if(sel(s,m))s.pts=s.pts.map(p=>snap(rotv(p,V[m.v],th)));});}
+  function isSolved(){const g={};for(const s of state){const n=cross(sub(s.pts[1],s.pts[0]),sub(s.pts[2],s.pts[0]));const k=n.map(v=>Math.round(v/Math.hypot(...n)*100)).join();(g[k]=g[k]||new Set()).add(s.c);}return Object.values(g).every(x=>x.size===1);}
+  const cv=document.getElementById('pyc');const ctx=cv.getContext('2d');
+  function size(){const r=window.devicePixelRatio||1;cv.width=scene.clientWidth*r;cv.height=scene.clientHeight*r;draw();}
+  function draw(anim){
+    const W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);const sc=Math.min(W,H)*0.40,cx=W/2,cy=H/2+sc*0.08;
+    const a=ry*Math.PI/180,b=-rx*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+    const T=p=>{const x=p[0]*ca+p[2]*sa,z=-p[0]*sa+p[2]*ca,y=p[1];return[x,y*cb-z*sb,y*sb+z*cb];};
+    const polys=[];
+    for(const s of state){let pts=s.pts;if(anim&&sel(s,anim.m))pts=pts.map(p=>rotv(p,V[anim.m.v],anim.ang));
+      const t=pts.map(T);const n=cross(sub(t[1],t[0]),sub(t[2],t[0]));if(n[2]<=1e-9)continue;
+      polys.push({t,z:(t[0][2]+t[1][2]+t[2][2])/3,c:COL[s.c]});}
+    polys.sort((p,q)=>p.z-q.z);
+    const pr=p=>{const k=4/(4-p[2]);return[cx+p[0]*sc*k,cy-p[1]*sc*k];};
+    for(const p of polys){const s2=p.t.map(pr);const m=[(s2[0][0]+s2[1][0]+s2[2][0])/3,(s2[0][1]+s2[1][1]+s2[2][1])/3];
+      ctx.beginPath();s2.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.fillStyle='#0b0b0b';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#0b0b0b';ctx.stroke();
+      const k=0.80;ctx.beginPath();s2.forEach((q,i)=>{const x=m[0]+(q[0]-m[0])*k,y=m[1]+(q[1]-m[1])*k;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.closePath();ctx.fillStyle=p.c;ctx.fill();}
+  }
+  function animate(m,done){const my=gen,th=-m.q*2*Math.PI/3,ms=speed(),t0=performance.now();
+    const step=now=>{if(my!==gen)return;let t=Math.min(1,(now-t0)/ms);const e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+      if(t<1){draw({m,ang:th*e});requestAnimationFrame(step);}else{applyMove(m);paint();done();}};requestAnimationFrame(step);}
+  function scrambleSeq(){const f='ULRB';let last='',seq=[];while(seq.length<11){const c=f[Math.floor(Math.random()*4)];if(c===last)continue;last=c;seq.push(c+(Math.random()<.5?"'":''));}
+    for(const t of 'ulrb'){const r=Math.floor(Math.random()*3);if(r)seq.push(t+(r===2?"'":''));}return seq;}
+  return {solved,parse,applyMove,isSolved,size,draw,animate,scrambleSeq};
+})();
+
+/* ===== Big cubes (4x4–6x6) ===== */
+const BIG={
+  4:{pair:"Uw' R U R' F R' F' R Uw",oll:"2R2 B2 U2 2L U2 2R' U2 2R U2 F2 2R F2 2L' B2 2R2",pll:"2R2 U2 2R2 Uw2 2R2 2U2"},
+  5:{pair:"Uw' R U R' F R' F' R Uw",l2e:"2R2 B2 U2 2L U2 2R' U2 2R U2 F2 2R F2 2L' B2 2R2"},
+  6:{pair:"3Uw' R U R' F R' F' R 3Uw",oll:"2-3R2 B2 U2 2-3L U2 2-3R' U2 2-3R U2 F2 2-3R F2 2-3L' B2 2-3R2",pll:"2-3R2 U2 2-3R2 3Uw2 2-3R2 2-3U2"}
+};
+Object.assign(CASES,{
+  py1:{n:'P',name:'สามเหลี่ยม ขั้น 1: หมุนปลายแหลม',alg:"u' r l' b"},
+  py2:{n:'P',name:'สามเหลี่ยม ขั้น 2: หมุนมุมให้เซ็นเตอร์ตรงกัน',alg:"L R' B U"},
+  py3r:{n:'P',name:'สามเหลี่ยม ขั้น 3: ใส่ขอบล่าง จากฝั่งขวา',alg:"U R U' R'"},
+  py3l:{n:'P',name:'สามเหลี่ยม ขั้น 3: ใส่ขอบล่าง จากฝั่งซ้าย',alg:"U' L' U L"},
+  py4a:{n:'P',name:'สามเหลี่ยม ขั้น 4: ขอบวน (หน้ามีสีน้ำเงิน)',alg:"R U R' U R U R'"},
+  py4b:{n:'P',name:'สามเหลี่ยม ขั้น 4: ขอบวน (หน้ามีสีแดง)',alg:"R U' R' U' R U' R'"},
+  py4c:{n:'P',name:'สามเหลี่ยม ขั้น 4: ขอบกลับด้าน 2 ชิ้น',alg:"L U' R U' R' U L' U"},
+  c4:{n:4,name:'4x4 เซ็นเตอร์: ย้ายชิ้นเซ็นเตอร์จากบนลงหน้า',alg:"Rw U Rw'"},
+  p4:{n:4,name:'4x4 จับคู่ขอบ: ปีกแถวบนซ้าย+ขวา → คู่ที่ขวา-หน้า',alg:BIG[4].pair},
+  o4:{n:4,name:'4x4 พาริตี้ OLL: ขอบหน้า-บนกลับด้าน',alg:BIG[4].oll},
+  l4:{n:4,name:'4x4 พาริตี้ PLL: สลับขอบหน้า-บนกับหลัง-บน',alg:BIG[4].pll},
+  c5:{n:5,name:'5x5 เซ็นเตอร์: ย้ายแถวเซ็นเตอร์จากบนลงหน้า',alg:"Rw U Rw'"},
+  p5:{n:5,name:'5x5 จับคู่ขอบ: ปีกเข้ากับชิ้นกลางที่ขวา-หน้า',alg:BIG[5].pair},
+  e5:{n:5,name:'5x5 พาริตี้ขอบสุดท้าย: ปีก 2 ข้างสลับกัน',alg:BIG[5].l2e},
+  c6:{n:6,name:'6x6 เซ็นเตอร์: ย้ายแถวเซ็นเตอร์จากบนลงหน้า',alg:"Rw U Rw'"},
+  p6:{n:6,name:'6x6 จับคู่ขอบ: ปีกครึ่งบนซ้าย+ขวา → คู่ที่ขวา-หน้า',alg:BIG[6].pair},
+  o6:{n:6,name:'6x6 พาริตี้ OLL: ขอบหน้า-บนกลับด้าน',alg:BIG[6].oll},
+  l6:{n:6,name:'6x6 พาริตี้ PLL: สลับขอบหน้า-บนกับหลัง-บน',alg:BIG[6].pll}
+});
+function bigHTML(n){
+  const nm=NAMES[n],cen=(n-2)*(n-2),wings=n===5?'ปีก 2 ชิ้น + ชิ้นกลาง 1 ชิ้น':(n-2)+' ชิ้น',even=n%2===0;
+  const A=t=>`<div class="alg">${t}</div>`;
+  let h=`<section>
+    <h2>📦 รู้จักรูบิค ${nm}</h2>
+    <p class="goal">รูบิคใหญ่แก้ด้วยวิธี <b>ลดรูป (Reduction)</b>: ทำให้มันกลายเป็นเหมือน 3x3 แล้วแก้ด้วยวิธี 3x3 ที่รู้แล้ว</p>
+    <div class="pieces">
+      <div><b>เซ็นเตอร์</b><br>ด้านละ ${cen} ชิ้น (${n-2}x${n-2}) ${n===5?'ชิ้นตรงกลางสุดไม่ขยับ เป็นตัวบอกสีของด้าน':'<b>ไม่มีชิ้นตายตัว</b> ต้องจำการเรียงสีเอง'}</div>
+      <div><b>ขอบ</b><br>ขอบละ ${wings} ต้องจับคู่ให้เป็นขอบเดียว</div>
+      <div><b>มุม</b><br>8 ชิ้น เหมือน 3x3 ทุกอย่าง</div>
+    </div>
+    <div class="pieces" style="margin-top:10px">
+      <div><b>ขั้น 1</b> ทำเซ็นเตอร์ทั้ง 6 ด้าน</div>
+      <div><b>ขั้น 2</b> จับคู่ขอบทั้ง 12 ขอบ</div>
+      <div><b>ขั้น 3</b> แก้แบบ 3x3</div>
+      ${even?'<div><b>ขั้น 4</b> แก้พาริตี้ (ถ้าเจอ)</div>':''}
+    </div>
+  </section>
+  <section>
+    <h2>🔤 สัญลักษณ์เพิ่มเติมของรูบิคใหญ่</h2>
+    <div class="notation">
+      <div><b>Rw</b>หมุนด้านขวา 2 ชั้นพร้อมกัน</div>
+      ${n===6?'<div><b>3Rw</b>หมุนด้านขวา 3 ชั้นพร้อมกัน</div>':''}
+      <div><b>2R</b>หมุนเฉพาะชั้นที่ 2 จากขวา</div>
+      ${n===6?'<div><b>2-3R</b>หมุนชั้นที่ 2 และ 3 จากขวา (ไม่รวมชั้นนอก)</div>':''}
+      <div><b>Uw</b>หมุนด้านบน 2 ชั้นพร้อมกัน</div>
+      <div><b>2L</b>หมุนเฉพาะชั้นที่ 2 จากซ้าย</div>
+    </div>
+    <div class="tip">💡 ทิศทางเหมือน 3x3 ทุกอย่าง (มองหน้านั้นตรงๆ แล้วหมุนตามเข็ม) แผงลูกบาศก์มีปุ่มหมุน 2 ชั้นให้ลองด้วย</div>
+  </section>
+  <section>
+    <h2><span class="num">1</span>ทำเซ็นเตอร์</h2>
+    <p class="goal">เป้าหมาย: เซ็นเตอร์ทุกด้านเป็นสีเดียวกันเต็มช่อง (${n-2}x${n-2})</p>
+    <ol>
+      <li>ทำเซ็นเตอร์ <b>สีขาว</b> ก่อน แล้วหมุนให้อยู่ด้านล่าง</li>
+      <li>ทำ <b>สีเหลือง</b> ที่ด้านบน (ตรงข้ามขาว)</li>
+      <li>ทำ 4 ด้านที่เหลือ ${n===5?'(ดูสีจากชิ้นตรงกลางสุดของแต่ละด้าน)':'โดย <b>ต้องเรียงสีให้ถูก</b>: ถือเหลืองบน เขียวหน้า → ส้มขวา น้ำเงินหลัง แดงซ้าย'}</li>
+    </ol>
+    <div class="tip">💡 เทคนิค: สร้างเป็น <b>แถว</b> ก่อน แล้วใช้การหมุน 2 ชั้น (เช่น Rw) ยกแถวขึ้นไปอีกด้าน หมุนด้านบนหลบ แล้วหมุนกลับ ด้านที่ทำเสร็จแล้วจะไม่เสีย ขั้นนี้ไม่ต้องจำสูตร ค่อยๆ ลองทีละชิ้น</div>
+    ${A("Rw U Rw'")}
+    <div class="demo"><button onclick="loadCase('c${n}')">ดูตัวอย่าง: ย้ายเซ็นเตอร์ลงด้านหน้า</button></div>
+  </section>
+  <section>
+    <h2><span class="num">2</span>จับคู่ขอบ</h2>
+    <p class="goal">เป้าหมาย: ขอบทั้ง 12 ขอบ ชิ้นในขอบเดียวกันเป็นสีเดียวกันหมด (${wings})</p>`;
+  if(n===4)h+=`<ol>
+      <li>หาชิ้นขอบ 2 ชิ้นที่สีเหมือนกัน วางไว้ที่ <b>แถวบน</b> ของขอบ <b>ซ้าย-หน้า</b> และขอบ <b>ขวา-หน้า</b></li>
+      <li>ให้ทั้ง 2 ชิ้น <b>หันสีเดียวกันมาด้านหน้า</b> (ชิ้นแถวล่างจะเป็นอะไรก็ได้)</li>
+      <li>ทำสูตร 2 ชิ้นจะต่อกันเป็นคู่ที่ขอบขวา-หน้า แล้วทำคู่ต่อไป</li>
+    </ol>`;
+  if(n===6)h+=`<ol>
+      <li>ขอบ 6x6 มี 4 ชิ้น ให้จับคู่ <b>2 ชิ้นตรงกลาง</b> ก่อน แล้วค่อยต่อ 2 ชิ้นนอก</li>
+      <li>วางชิ้นที่จะต่อไว้ <b>ครึ่งบน</b> ของขอบ <b>ซ้าย-หน้า</b> และขอบ <b>ขวา-หน้า</b> ให้ <b>หันสีเดียวกันมาด้านหน้า</b></li>
+      <li>ทำสูตร (ใช้ 3Uw = 3 ชั้นบน) ชิ้นครึ่งบนทั้งสองข้างจะไปรวมกันที่ขอบขวา-หน้า</li>
+    </ol>`;
+  if(n===5)h+=`<ol>
+      <li>ขอบ 5x5 มี <b>ชิ้นกลาง</b> 1 ชิ้นกับ <b>ปีก</b> 2 ชิ้น ให้ใช้ชิ้นกลางเป็นหลัก แล้วนำปีกมาต่อ</li>
+      <li>ขอบ <b>ขวา-หน้า</b>: มีชิ้นกลางสีที่ต้องการ (วางกลับด้าน: สีหน้าสลับกับปีก) และมีปีกแถวบนสีเดียวกัน</li>
+      <li>ขอบ <b>ซ้าย-หน้า</b>: มีปีกอีกชิ้นอยู่แถวบน หันสีเดียวกับปีกฝั่งขวามาด้านหน้า</li>
+      <li>ทำสูตร ขอบขวา-หน้าจะได้ครบ 3 ชิ้น (ลองกดดูตัวอย่าง จะเห็นตำแหน่งชัดที่สุด)</li>
+    </ol>`;
+  h+=`${A(BIG[n].pair)}
+    <div class="demo"><button onclick="loadCase('p${n}')">ดูตัวอย่างการจับคู่</button></div>
+    <div class="warn">⚠️ ระหว่างย้ายชิ้นขอบไปวาง ให้ใช้แค่การหมุนชั้นนอก (R, U, F, L, D, B) เท่านั้น เซ็นเตอร์จะไม่เสีย ใช้การหมุนหลายชั้นเฉพาะในสูตร</div>`;
+  if(n===5)h+=`<div class="tip">💡 <b>พาริตี้ขอบสุดท้าย (5x5)</b>: ถ้าเหลือขอบสุดท้ายที่ปีก 2 ข้างสลับกัน (ชิ้นกลางถูก แต่ปีกบนกับล่างกลับสีกัน) ให้วางขอบนั้นไว้ที่ <b>หน้า-บน</b> แล้วทำสูตร:</div>
+    ${A(BIG[5].l2e)}
+    <div class="demo"><button onclick="loadCase('e5')">ดูตัวอย่าง: พาริตี้ขอบสุดท้าย</button></div>`;
+  h+=`</section>
+  <section>
+    <h2><span class="num">3</span>แก้แบบ 3x3</h2>
+    <p class="goal">ตอนนี้ให้มองเซ็นเตอร์ทั้งก้อนเป็น 1 เซ็นเตอร์ และขอบที่จับคู่แล้วเป็น 1 ขอบ แล้วแก้ตามวิธี 3x3 ทั้ง 7 ขั้นได้เลย</p>
+    <div class="warn">⚠️ ตั้งแต่ขั้นนี้ <b>ห้ามหมุนหลายชั้น</b> (Rw, Uw ...) ใช้แค่ R L U D F B เหมือน 3x3 ไม่อย่างนั้นเซ็นเตอร์และขอบจะแยกกัน</div>
+    <div class="demo"><button onclick="setMode(3)">ไปที่วิธีแก้ 3x3</button></div>
+    ${n===5?'<div class="tip">💡 5x5 มีชิ้นกลางตายตัวเหมือน 3x3 จึงไม่มีพาริตี้ในขั้นนี้ ทำตาม 3x3 ได้จนเสร็จ</div>':''}
+  </section>`;
+  if(even)h+=`<section>
+    <h2><span class="num">4</span>แก้พาริตี้ (Parity)</h2>
+    <p class="goal">รูบิคเลขคู่ (${nm}) บางครั้งเจอท่าที่ไม่มีใน 3x3 ไม่ได้แปลว่าทำผิด แค่ใช้สูตรเพิ่ม</p>
+    <p><b>พาริตี้ OLL</b>: ตอนทำกากบาทเหลือง เจอ <b>ขอบเดียวกลับด้าน</b> (ไม่มีทางเป็นกากบาทได้) ให้วางขอบที่กลับด้านไว้ <b>หน้า-บน</b> แล้วทำสูตร จากนั้นทำกากบาทต่อได้ตามปกติ</p>
+    ${A(BIG[n].oll)}
+    <div class="demo"><button onclick="loadCase('o${n}')">ดูตัวอย่าง: พาริตี้ OLL</button></div>
+    <p style="margin-top:14px"><b>พาริตี้ PLL</b>: ขั้นสุดท้ายเหลือ <b>ขอบ 2 ชิ้นตรงข้ามกันสลับที่กัน</b> (หรือมุม 2 มุมสลับกัน) ให้วางขอบที่สลับไว้ <b>หน้า-บน</b> กับ <b>หลัง-บน</b> แล้วทำสูตร (ถ้าเป็นมุมสลับ ทำสูตรนี้ 1 ครั้งแล้วทำขั้น 3x3 ต่อ)</p>
+    ${A(BIG[n].pll)}
+    <div class="demo"><button onclick="loadCase('l${n}')">ดูตัวอย่าง: พาริตี้ PLL</button></div>
+    ${n===6?'<div class="tip">💡 6x6 มีชิ้นปีก 2 วง (คู่นอกกับคู่ใน) ถ้ากลับด้านหรือสลับเฉพาะคู่นอก ให้เปลี่ยน <b>2-3R</b> ในสูตรเป็น <b>2R</b> ถ้าเฉพาะคู่ใน ให้ใช้ <b>3R</b> แทน (สำหรับสูตร PLL ให้เปลี่ยนแค่ตัว R ส่วน 3Uw2 และ 2-3U2 คงเดิม)</div>':''}
+  </section>`;
+  h+=`<section><h2>🏁 ฝึกต่อ</h2><ul><li>กด <b>🔀 สุ่ม</b> ที่แผงลูกบาศก์ แล้วลองทำเซ็นเตอร์และจับคู่ขอบด้วยปุ่มหมุน</li><li>รูบิคใหญ่ใช้เวลานานกว่า 3x3 มาก มือใหม่ ${nm} ใช้ ${n===4?'5–15':n===5?'10–30':'20–60'} นาทีเป็นเรื่องปกติ</li></ul></section>`;
+  return h;
+}
+function buildPad(){pad.innerHTML='';if(N==='P'){["U","U'","L","L'","R","R'","B","B'","u","u'","l","l'","r","r'","b","b'"].forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>freeMove(t);pad.appendChild(b);});return;}const t=["U","U'","D","D'","R","R'","L","L'","F","F'","B","B'"];
+  const all=N>=4?t.concat(t.map(x=>x[0]+'w'+x.slice(1))):t;
+  all.forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>freeMove(t);pad.appendChild(b);});}
+const SUB={P:'พีระมิด (Pyraminx) มี 4 ขั้น',2:'วิธีง่ายสำหรับมือใหม่ มีแค่ 3 ขั้น',3:'วิธีแบบเรียงชั้น (Layer by Layer) มี 7 ขั้น',4:'วิธีลดรูป: เซ็นเตอร์ → ขอบ → 3x3 → พาริตี้',5:'วิธีลดรูป: เซ็นเตอร์ → ขอบ → 3x3',6:'วิธีลดรูป: เซ็นเตอร์ → ขอบ → 3x3 → พาริตี้'};
+function setMode(n,keepScroll){
+  N=n;hardStop();player.alg=[];player.setup=null;state=solvedState();
+  document.getElementById('main3').style.display=n===3?'':'none';
+  document.getElementById('main2').style.display=n===2?'':'none';
+  document.getElementById('mainP').style.display=n==='P'?'':'none';
+  cubeEl.style.display=n==='P'?'none':'';document.getElementById('pyc').style.display=n==='P'?'block':'none';
+  if(n==='P'){rx=-16;ry=-56;}else{rx=-28;ry=-36;}applyView();
+  const mb=document.getElementById('mainBig');mb.style.display=typeof n==='number'&&n>=4?'':'none';if(typeof n==='number'&&n>=4)mb.innerHTML=bigHTML(n);
+  document.querySelectorAll('.modes button').forEach(b=>b.classList.toggle('on',b.dataset.n===String(n)));
+  document.getElementById('h1').innerHTML='วิธีแก้ <span id="titleN">'+(n==='P'?'รูบิคสามเหลี่ยม':'รูบิค '+NAMES[n])+'</span> สำหรับมือใหม่';
+  document.getElementById('subtitle').textContent=SUB[n]+' · กดปุ่ม ▶ ในแต่ละขั้นเพื่อดูลูกบาศก์ 3D หมุนให้ดู';
+  document.getElementById('hint').textContent=n==='P'?'ลากเพื่อหมุนมุมมอง · เหลืองล่าง, เขียวหน้า, แดงซ้าย, น้ำเงินขวา':n===3?'ลากที่ลูกบาศก์เพื่อหมุนมุมมอง · ด้านหน้า = เขียว, ด้านบน = เหลือง':'ลากที่ลูกบาศก์เพื่อหมุนมุมมอง · ขาวอยู่ล่าง, เหลืองอยู่บน, เขียวหน้า';
+  buildPad();sizeCube();showAlg();timerRefresh();if(!keepScroll)window.scrollTo({top:0});
+}
+/* ===== Timer ===== */
+let timerOpen=false,tState='idle',tStart=0,tRaf=0,tHoldT=0,tInspStart=0,tInspPen=0,curScr='';
+const tEl=id=>document.getElementById(id);
+const tKey=()=>'rubikTimer_'+N;
+function tLoad(){try{return JSON.parse(localStorage.getItem(tKey())||'[]');}catch(e){return [];}}
+function tSave(a){try{localStorage.setItem(tKey(),JSON.stringify(a));}catch(e){}}
+let times=[];
+function fmtT(ms){if(ms===Infinity)return 'DNF';const s=ms/1000;if(s<60)return s.toFixed(2);const m=Math.floor(s/60);return m+':'+(s-m*60).toFixed(2).padStart(5,'0');}
+const val=t=>t.pen==='DNF'?Infinity:t.ms+(t.pen||0);
+const showT=t=>t.pen==='DNF'?'DNF':fmtT(val(t))+(t.pen?'+':'');
+function avg(arr,n){if(arr.length<n)return null;const v=arr.slice(0,n).map(val).sort((a,b)=>a-b);const k=Math.max(1,Math.round(n*0.05));const mid=v.slice(k,n-k);if(mid.some(x=>x===Infinity))return Infinity;return mid.reduce((a,b)=>a+b,0)/mid.length;}
+function renderTimes(){
+  const ok=times.map(val).filter(v=>v!==Infinity);const best=ok.length?Math.min(...ok):null;const mean=ok.length?ok.reduce((a,b)=>a+b,0)/ok.length:null;
+  const a5=avg(times,5),a12=avg(times,12);const st=(l,v)=>`<div><span>${l}</span><b>${v==null?'-':fmtT(v)}</b></div>`;
+  tEl('tStats').innerHTML=st('ล่าสุด',times[0]?val(times[0]):null)+st('ดีที่สุด',best)+st('Ao5',a5)+st('Ao12',a12)+st('เฉลี่ย',mean)+`<div><span>จำนวน</span><b>${times.length}</b></div>`;
+  tEl('tList').innerHTML=times.length?times.map((t,i)=>`<div class="titem"><span class="tn">${times.length-i}.</span><b class="${val(t)===best?'tbest':''}">${showT(t)}</b><span class="ts" title="${t.scr}">${t.scr}</span>
+    <button onclick="tPen(${i},2000)" class="${t.pen===2000?'on':''}">+2</button><button onclick="tPen(${i},'DNF')" class="${t.pen==='DNF'?'on':''}">DNF</button><button onclick="tDel(${i})">✕</button></div>`).join(''):'<p class="goal">ยังไม่มีเวลา ลองจับเวลาครั้งแรกเลย</p>';
+}
+function tPen(i,p){times[i].pen=times[i].pen===p?0:p;tSave(times);renderTimes();}
+function tDel(i){times.splice(i,1);tSave(times);renderTimes();}
+function clearTimes(){if(times.length&&confirm('ล้างเวลาทั้งหมดของ '+NAMES[N]+' ?')){times=[];tSave(times);renderTimes();}}
+function newTimerScramble(){const seq=genScramble();curScr=seq.join(' ');hardStop();player.alg=[];player.setup=null;state=solvedState();parse(curScr).forEach(applyMove);paint();showAlg();
+  document.getElementById('casename').textContent='โจทย์จับเวลา (ลูกบาศก์แสดงสภาพหลังสุ่ม)';tEl('tScr').textContent=curScr;}
+function setTState(s){tState=s;const d=tEl('tDisp');d.className='tdisp '+s;}
+function tick(){if(tState==='run'){tEl('tTime').textContent=fmtT(performance.now()-tStart);tRaf=requestAnimationFrame(tick);}
+  else if(tState==='insp'||tState==='inspHold'||tState==='inspReady'){const e=(performance.now()-tInspStart)/1000;tEl('tTime').textContent=e<15?String(Math.ceil(15-e)):e<17?'+2':'DNF';tRaf=requestAnimationFrame(tick);}}
+function startRun(){tInspPen=0;if(tInspStart){const e=(performance.now()-tInspStart)/1000;tInspPen=e>17?'DNF':e>15?2000:0;}
+  setTState('run');tStart=performance.now();cancelAnimationFrame(tRaf);tick();}
+function stopRun(){const ms=Math.round(performance.now()-tStart);cancelAnimationFrame(tRaf);setTState('idle');tInspStart=0;
+  const t={ms,pen:tInspPen,scr:curScr,d:Date.now()};times.unshift(t);tSave(times);tEl('tTime').textContent=showT(t);renderTimes();newTimerScramble();}
+function tDown(){if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();
+  if(tState==='run'){stopRun();tState='stopped';return;}
+  if(tState==='idle'){setTState('hold');clearTimeout(tHoldT);tHoldT=setTimeout(()=>{if(tState==='hold')setTState('ready');},300);if(!tEl('tInsp').checked)tEl('tTime').textContent='0.00';}
+  else if(tState==='insp'){setTState('inspHold');clearTimeout(tHoldT);tHoldT=setTimeout(()=>{if(tState==='inspHold')setTState('inspReady');},300);}
+}
+function tUp(){
+  clearTimeout(tHoldT);
+  if(tState==='stopped'){setTState('idle');return;}
+  if(tState==='hold'){setTState('idle');return;}
+  if(tState==='inspHold'){setTState('insp');return;}
+  if(tState==='ready'){if(tEl('tInsp').checked){tInspStart=performance.now();setTState('insp');cancelAnimationFrame(tRaf);tick();}else startRun();return;}
+  if(tState==='inspReady'){startRun();}
+}
+document.addEventListener('keydown',e=>{if(!timerOpen||e.code!=='Space'||e.target.tagName==='INPUT')return;e.preventDefault();if(e.repeat)return;tDown();});
+document.addEventListener('keyup',e=>{if(!timerOpen||e.code!=='Space'||e.target.tagName==='INPUT')return;e.preventDefault();tUp();});
+(()=>{const d=tEl('tDisp');d.addEventListener('pointerdown',e=>{e.preventDefault();tDown();});d.addEventListener('pointerup',e=>{e.preventDefault();tUp();});d.addEventListener('pointercancel',()=>tUp());d.addEventListener('contextmenu',e=>e.preventDefault());})();
+function openTimer(){timerOpen=true;setMode(N);}
+function closeTimer(){timerOpen=false;cancelAnimationFrame(tRaf);setTState('idle');setMode(N);}
+function timerRefresh(){
+  ['main2','main3','mainBig','mainP'].forEach(id=>{if(timerOpen)tEl(id).style.display='none';});
+  tEl('mainT').style.display=timerOpen?'':'none';tEl('modeT').classList.toggle('on',timerOpen);
+  if(!timerOpen)return;
+  cancelAnimationFrame(tRaf);setTState('idle');tInspStart=0;tEl('tTime').textContent='0.00';
+  tEl('h1').innerHTML='⏱ จับเวลา <span>'+(N==='P'?'สามเหลี่ยม':NAMES[N])+'</span>';tEl('tPuzzle').textContent=N==='P'?'🔺 สามเหลี่ยม':NAMES[N];
+  tEl('subtitle').textContent='เลือกประเภทด้านบน · หมุนรูบิคตามโจทย์ (ลูกบาศก์ด้านข้างแสดงสภาพที่ควรได้) แล้วจับเวลา';
+  times=tLoad();renderTimes();newTimerScramble();
+}
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{hardStop();sizeCube();},150);});
+buildPad();sizeCube();applyView();
+</script>
+</body>
+</html>
